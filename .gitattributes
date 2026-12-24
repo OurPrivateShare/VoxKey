@@ -1,0 +1,5 @@
+*.sh text eol=lf
+*.png binary
+*.gguf binary
+*.weights binary
+*.wav binary

@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(VoxKeyStorageTests LANGUAGES CXX)
+include(CTest)
+find_package(Qt5 5.12 REQUIRED COMPONENTS Core Sql)
+if(MSVC)
+  add_compile_options(/utf-8)
+endif()
+add_subdirectory(../.. storage)

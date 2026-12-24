@@ -1,0 +1,110 @@
+"""Generate a standalone UTF-8 Traditional Chinese (Taiwan) UI dictionary.
+Only static C++ UI strings are translated; controller diagnostics are unchanged.
+
+The character/phrase tables are from vendored OpenCC, Apache-2.0;
+manual wording follows the Traditional Chinese terminology of the Handy
+zh-TW locale (MIT; see docs/Handy-LICENSE.txt). This script does not need
+OpenCC installed or network access.
+"""
+from pathlib import Path
+import ast, re, json, sys
+base=Path(__file__).resolve().parent; dicts=base.parent/"third_party"/"opencc"
+def read(names):
+    out={}
+    for n in names:
+        for line in (dicts/n).read_text(encoding="utf-8").splitlines():
+            if not line or line.startswith("#"):continue
+            if "\t" not in line:continue
+            src,variants=line.split("\t",1);out[src]=variants.split()[0]
+    return out
+def organize(table):
+    groups={}
+    for k,v in table.items():
+        groups.setdefault(k[0],{})[k]=v
+    return groups,{k:max(map(len,v)) for k,v in groups.items()}
+def convert(text, organized):
+    groups,maxlen=organized
+    i=0;parts=[]
+    while i<len(text):
+        group=groups.get(text[i],{});n=min(len(text)-i,maxlen.get(text[i],0))
+        for size in range(n,0,-1):
+            segment=text[i:i+size]
+            if segment in group:
+                parts.append(group[segment]);i+=size;break
+        else:parts.append(text[i]);i+=1
+    return "".join(parts)
+st=read(["STCharacters.txt","STPhrases.txt"])
+regional=read(["TWPhrasesIT.txt","TWPhrasesName.txt","TWPhrasesOther.txt"])
+tw=read(["TWVariants.txt"])
+# Product-specific glossary, intentionally after the generic dictionary.
+# Longer matches take precedence. Keep quoted technical values and placeholders.
+review={
+"高級設置":"進階設定","高級設定":"進階設定","聽寫工作臺":"聽寫工作台","歷史記錄":"歷史紀錄","診斷日誌":"偵錯紀錄",
+"診斷日記":"偵錯紀錄","日誌":"紀錄","語音識別":"語音辨識","識別":"辨識","轉錄":"轉錄","文本":"文字",
+"設備":"裝置","文件夾":"資料夾","文件":"檔案","目錄":"目錄","選項框":"選項","啓用":"啟用","啓動":"啟動",
+"默認":"預設","視頻":"影片","音視頻":"影音","音影片":"影音","音頻":"音訊","聲道":"聲道","聲音":"聲音",
+"內存":"記憶體","線程":"執行緒","緩存":"快取","程序":"程式","網絡":"網路","服務器":"伺服器",
+"剪貼板":"剪貼簿","註冊快捷鍵":"註冊快捷鍵","檢測":"偵測","檢測器":"偵測器","語種":"語言",
+"地址":"位址","接口":"介面","質量":"品質","鼠標":"滑鼠","點擊":"點選","錄音時長":"錄音長度",
+"按鍵來源":"按鍵來源","日誌級別":"紀錄層級","紀錄級別":"紀錄層級","級別":"層級","數據":"資料",
+"信息":"資訊","資料庫":"資料庫","加載":"載入","重設":"重設","重置":"重設","暫未":"尚未",
+"數據庫":"資料庫","數據":"資料","數值":"數值","硬件":"硬體","軟件":"軟體","網絡":"網路",
+"處理模板":"處理範本","模板":"範本","供應商配置":"供應商設定檔","配置名稱":"設定檔名稱",
+"配置":"設定","便攜":"可攜式","工作區":"工作區","系統托盤":"系統匣","托盤":"系統匣","懸浮窗":"浮動視窗",
+"窗口":"視窗","控件":"控制項","顯示":"顯示","複製文字":"複製文字","語言候選":"語言候選",
+"屏幕":"螢幕","移除填充詞":"移除贅詞","填充詞":"贅詞","目標讀取":"目標讀取","詞表":"詞彙表",
+"提示詞":"提示詞","提示音":"提示音","失敗":"失敗","不可用":"無法使用","無可用":"無可用",
+"重試":"重試","刪除":"刪除","取樣":"取樣","採樣":"取樣","字節":"位元組","歸檔":"封存",
+"佔用":"占用","設備編號":"裝置編號","文件轉錄":"檔案轉錄","郵件":"電子郵件","恢復":"還原",
+"重新掃描":"重新掃描","恢復原樣":"還原原樣","軟體":"軟體","連接":"連線","保存":"儲存","已保存":"已儲存",
+"播放":"播放","查看":"檢視","定時器":"計時器","信號":"訊號","掛起":"暫停","計算設備":"運算裝置",
+"推理設備":"推論裝置","推理裝置":"推論裝置","推理":"推論","網盤":"雲端硬碟","開機":"開機",
+"應用數據":"應用資料","應用程式":"應用程式","應用":"應用程式","對話框":"對話框","音量":"音量",
+"校驗":"驗證","版本":"版本","鏡像":"鏡像","繁體中文（台灣）":"繁體中文（台灣）",
+}
+review.update({
+"全域性":"全域","記錄":"紀錄","本地":"本機","渠道":"管道","列表":"清單","當前":"目前","選中":"選取",
+"自定義":"自訂","取得":"取得","獲取":"取得","適用當前":"適用目前","聯網":"連上網路","釋放":"釋出",
+"映象":"鏡像","型別":"類型","命令列":"命令列","糾錯":"修正","遷移":"移轉","受管錄音":"受管理的錄音",
+"受管檔案":"受管理的檔案","音訊取樣時長":"音訊取樣長度","時長":"時長","佔用":"占用","退出":"結束",
+"迴環":"回送","全域按鍵來源":"全域按鍵控制","語音語言":"語音的語言","快捷鍵為空":"尚未設定快捷鍵",
+"功能導航":"功能導覽","空閒":"閒置","基準估算":"基準測試估算","排隊中":"等候中","按一次":"按一下",
+"立即解除安裝":"立即卸載","解除安裝模型":"卸載模型","設定名稱":"設定檔名稱","許可檔案":"授權檔案",
+"開放原始碼許可":"開放原始碼授權","各自的許可":"各自的授權","介面需使用":"介面網址需使用",
+"原游標位置":"原本的游標位置","原檔案":"原始檔案","原設定未更改":"原設定未變更",
+"確認原設定":"確認原設定","不會請求網路":"不會發出網路請求","請求。":"要求。","會話":"工作階段"
+})
+indexed=tuple(organize(x) for x in (st,regional,tw,review))
+def generate(s):
+    for dictionary in indexed:s=convert(s,dictionary)
+    return s
+# Do not process comments or code identifiers unless they actually contain a CJK literal.
+# The matching includes exact C++ literals used in namesZh arrays.
+source_files=["mainwindow.cpp","languagepicker.cpp","librarypages.cpp","settingspages.cpp","postprocessingpage.cpp","appearance.cpp"]
+strings=set()
+pattern=re.compile(r'"(?:[^"\\\r\n]|\\.)*"')
+for n in source_files:
+    for lit in pattern.findall((base/n).read_text(encoding="utf-8")):
+        if not re.search(r"[\u3400-\u9fff]",lit):continue
+        s=ast.literal_eval(lit)
+        strings.add(s)
+# These explicit values use Taiwanese autonyms in the language chooser.
+overrides={"簡體中文":"簡體中文","简体中文":"简体中文","繁體中文（台灣）":"繁體中文（台灣）",
+    "听写工作台":"聽寫工作台","历史记录":"歷史紀錄","高级设置":"進階設定","诊断日志":"偵錯紀錄",
+    "常规":"一般","语音活动检测器":"語音活動偵測器","文字整理":"文字整理",
+    "打开 VoxKey":"開啟 VoxKey","关闭":"關閉","打开":"開啟","准备就绪":"已就緒"}
+pairs={s:overrides.get(s,generate(s)) for s in sorted(strings)}
+lines=["// Generated by generate_locale.py; do not edit this header manually.",
+       "// The OpenCC dictionary and Handy terminology licenses are in the project.",
+       "#pragma once","static const struct { const char* source; const char* translated; } voxTraditionalTaiwan[] = {"]
+for s,out in pairs.items():
+    src=json.dumps(s,ensure_ascii=False);dst=json.dumps(out,ensure_ascii=False)
+    lines.append("    {"+src+", "+dst+"},")
+lines.extend(["};",""])
+header="\n".join(lines)
+target=base/"locale_zh_tw.h"
+if "--check" in sys.argv:
+    if not target.exists() or target.read_text(encoding="utf-8")!=header:
+        raise SystemExit("Regenerate locale_zh_tw.h before building")
+else:target.write_text(header,encoding="utf-8",newline="\n")
+print("Taiwanese Traditional Chinese static strings:",len(pairs))

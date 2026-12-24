@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(VoxRecommendationCheck LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(Qt5 5.12 REQUIRED COMPONENTS Core)
+add_executable(recommend_verify recommendations.cpp verify.cpp)
+target_link_libraries(recommend_verify PRIVATE Qt5::Core)
+enable_testing()
+add_test(NAME voxkey_handymodels_reference COMMAND recommend_verify "${CMAKE_CURRENT_SOURCE_DIR}/../src/catalog.json" "${CMAKE_CURRENT_SOURCE_DIR}/reference_cases.json")

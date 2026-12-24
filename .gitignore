@@ -1,0 +1,66 @@
+# 构建目录与发行包
+.build*/
+build/
+build-*/
+build_*/
+cmake-build-*/
+/out/
+/dist/
+/engine/.work*/
+/engine/.fixtures/
+/recommend/.reference/
+/tools/media/.work/
+/tools/media/bundle/
+/tools/media/fixtures/
+/ui/ui-evidence/
+
+# CMake、Qt 和编译器生成文件
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+*.obj
+*.o
+*.pdb
+*.exe
+*.dll
+*.lib
+*.a
+*.so
+*.so.*
+*.user
+.vs/
+
+# 本地脚本环境
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+
+# 便携版用户数据、录音和备份
+/portable-backups/
+Data/*
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
+*.wav
+*.gguf
+*.bin
+*.weights
+
+# 构建和打包需要的公共资源
+!/Data/models/
+/Data/models/*
+!/Data/models/earshot-v1.2.2.weights
+!/engine/assets/silero-vad-v6.2-F32.gguf
+!/platform/sounds/marimba_start.wav
+!/platform/sounds/marimba_stop.wav
+!/platform/sounds/pop_start.wav
+!/platform/sounds/pop_stop.wav

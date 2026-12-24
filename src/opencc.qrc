@@ -1,0 +1,11 @@
+<RCC><qresource prefix="/opencc">
+<file alias="STCharacters">../third_party/opencc/STCharacters.txt</file>
+<file alias="STPhrases">../third_party/opencc/STPhrases.txt</file>
+<file alias="TSCharacters">../third_party/opencc/TSCharacters.txt</file>
+<file alias="TSPhrases">../third_party/opencc/TSPhrases.txt</file>
+<file alias="HKVariants">../third_party/opencc/HKVariants.txt</file>
+<file alias="TWVariants">../third_party/opencc/TWVariants.txt</file>
+<file alias="TWPhrasesIT">../third_party/opencc/TWPhrasesIT.txt</file>
+<file alias="TWPhrasesName">../third_party/opencc/TWPhrasesName.txt</file>
+<file alias="TWPhrasesOther">../third_party/opencc/TWPhrasesOther.txt</file>
+</qresource></RCC>

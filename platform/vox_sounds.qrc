@@ -1,0 +1,7 @@
+<RCC><qresource prefix="/vox-sounds">
+  <file alias="marimba_start.wav">sounds/marimba_start.wav</file>
+  <file alias="marimba_stop.wav">sounds/marimba_stop.wav</file>
+  <file alias="pop_start.wav">sounds/pop_start.wav</file>
+  <file alias="pop_stop.wav">sounds/pop_stop.wav</file>
+  <file alias="LICENSE.txt">sounds/HANDY-LICENSE.txt</file>
+</qresource></RCC>
